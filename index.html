@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="en"><head><script>window["__codeletBootstrap__"]=JSON.parse('{"A":"A","B":"20260730-05-6814160","C":{"Abril Fatface":"YACgEZbkUVE,0","Alfa Slab One":"YACgEYS9sJU,0","Anton":"YACgEcYqQ-A,0","Archivo":"YAHO2-t-jNE,0","Arial":"YAGyDvJ_4Ts,0","Bebas Neue":"YACgESME5ew,0","Broken Glyph":"YADZ-exUkv0,0","Canva Sans":"YAFdJjTk5UU,0","Caveat":"YALBs2ploWQ,0","Comic Sans MS":"YAHO2VMiyZo,0","Cormorant Garamond":"YAFdJhX-538,0","Courier New":"YAGzXiGs0_8,0","DM Sans":"YAD1aU3sLnI,0","DM Serif Display":"YAD1aYG82rc,0","Forum":"YACgEcnnqB4,0","Fraunces":"YAEul-FRQw4,0","Georgia":"YAGzXkO0pEM,0","Ghost Mono":"YAHO2EIdDP0,0","Helvetica Neue":"YAFcf6CtJfI,0","Impact":"YAFcfnjI7Vk,0","Inter":"YAFdJvSyp_k,3","Iowan Old Style":"YAGNIFa8j9o,0","Jacques Francois":"YAHO2a5g66Q,0","JetBrains Mono":"YADy3sAhvXQ,0","Oleo Script":"YACgEQQ14jI,0","Playfair Display":"YAFdJhem5V8,1","Poppins":"YAE5fPSY9qM,0","Press Start 2P":"YAFyGr-8pmQ,0","Source Sans 3":"YAG4lO1Mj10,0","Space Grotesk":"YAHO2sjPCSM,0","Times New Roman":"YAGzXW3gftg,0","Times":"YAGzXW3gftg,0","Trebuchet MS":"YAFcfrglpVA,0","Verdana":"YAGzXTctYtQ,0","Work Sans":"YAGXhLOKv44,0","Yellowtail":"YACgEYG4kG4,0"}}');</script><script src="/_sdk/a27874207e105461.telemetry_sdk.js" integrity="sha512-wgI5N9F7oA2h3vH+benMYIv4wGqTct4nKWakqgvfgRyBLmfYq8q/fi6gkfWKd2hMsyN+VQ/qOAOpxybwkcoxlA=="></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mission 3: IoT System Investigator</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0F172A;
+      --panel: #16233c;
+      --panel-2: #101d34;
+      --cyan: #22D3EE;
+      --green: #10B981;
+      --amber: #F59E0B;
+      --red: #EF4444;
+      --text: #F8FAFC;
+      --muted: #b6c6dc;
+      --line: rgba(34, 211, 238, .22);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--navy);
+      color: var(--text);
+      font-family: "DM Sans", sans-serif;
+    }
+    button, select, textarea { font: inherit; }
+    button:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid #facc15;
+      outline-offset: 3px;
+    }
+    .mission-shell {
+      width: 100%;
+      min-height: calc(100 * min(var(--vh, 1vh), 1vh));
+      background:
+        linear-gradient(rgba(34,211,238,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34,211,238,.035) 1px, transparent 1px),
+        radial-gradient(circle at 90% 5%, rgba(34,211,238,.12), transparent 25rem),
+        #0F172A;
+      background-size: 34px 34px, 34px 34px, auto, auto;
+    }
+    .dashboard-grid {
+      width: 100%;
+      max-width: 1600px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr) 310px;
+      gap: 16px;
+      padding: 16px;
+    }
+    .control-panel {
+      background: rgba(16, 29, 52, .94);
+      border: 1px solid var(--line);
+      box-shadow: 0 20px 55px rgba(0,0,0,.22);
+      border-radius: 18px;
+    }
+    .panel-heading {
+      font-family: "Space Mono", monospace;
+      font-size: .73rem;
+      color: var(--cyan);
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .signal-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 100%;
+      background: var(--green);
+      box-shadow: 0 0 15px var(--green);
+      display: inline-block;
+    }
+    .case-button {
+      width: 100%;
+      text-align: left;
+      padding: 12px;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      transition: .2s ease;
+    }
+    .case-button:hover:not(:disabled) { background: rgba(34,211,238,.08); color: white; }
+    .case-button.active { border-color: var(--cyan); background: rgba(34,211,238,.12); color: white; }
+    .case-button.done::after { content: "✓"; color: var(--green); float: right; font-weight: 700; }
+    .case-button:disabled { opacity: .42; cursor: not-allowed; }
+    .progress-track { height: 10px; background: #243653; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--green)); transition: width .35s ease; }
+    .screen { display: none; }
+    .screen.active { display: block; animation: reveal .35s ease both; }
+    .briefing-card {
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(24px, 6vw, 72px);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(34,211,238,.13), rgba(15,23,42,.45) 55%), #101d34;
+      border: 1px solid var(--line);
+    }
+    .mission-number { color: var(--cyan); font-family: "Space Mono", monospace; letter-spacing: .16em; }
+    .primary-action, .secondary-action {
+      min-height: 50px;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      transition: transform .18s ease, filter .18s ease;
+    }
+    .primary-action { background: var(--cyan); color: #062033; }
+    .primary-action:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); }
+    .primary-action:disabled { opacity: .42; cursor: not-allowed; }
+    .secondary-action { background: transparent; color: var(--text); border-color: #49627f; }
+    .secondary-action:hover { border-color: var(--cyan); background: rgba(34,211,238,.08); }
+    .case-card { border-radius: 15px; border: 1px solid var(--line); background: rgba(15, 28, 50, .78); overflow: hidden; }
+    .case-topline { border-bottom: 1px solid var(--line); background: rgba(34,211,238,.06); }
+    .evidence-card { border-left: 3px solid var(--cyan); background: rgba(34,211,238,.06); }
+    .device-row { border: 1px solid rgba(148,163,184,.18); background: rgba(255,255,255,.025); }
+    .device-row.correct { border-color: rgba(16,185,129,.7); background: rgba(16,185,129,.08); }
+    .device-row.incorrect { border-color: rgba(239,68,68,.7); background: rgba(239,68,68,.08); }
+    select, textarea {
+      width: 100%;
+      border: 1px solid #49627f;
+      border-radius: 9px;
+      background: #0a1427;
+      color: white;
+      padding: 10px;
+    }
+    textarea { min-height: 78px; resize: vertical; }
+    .status-chip { font-size: .72rem; padding: 4px 8px; border-radius: 99px; font-family: "Space Mono", monospace; }
+    .status-ready { color: #b9fff0; background: rgba(16,185,129,.18); }
+    .status-warning { color: #ffe4a3; background: rgba(245,158,11,.18); }
+    .report-row { border-bottom: 1px solid rgba(148,163,184,.16); }
+    .report-row:last-child { border-bottom: 0; }
+    .report-good { color: #8af4d2; }
+    .report-bad { color: #fca5a5; }
+    .insight { border: 1px solid rgba(245,158,11,.55); background: rgba(245,158,11,.10); }
+    .check-item { display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: .92rem; }
+    .check-item.complete { color: #dffdf5; }
+    .check-icon { width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; border: 1px solid #607899; font-size: .75rem; }
+    .check-item.complete .check-icon { border-color: var(--green); background: var(--green); color: #05261f; }
+    .report-table { width: 100%; border-collapse: collapse; }
+    .report-table th { color: var(--cyan); font-size: .72rem; font-family: "Space Mono", monospace; text-transform: uppercase; text-align: left; padding: 10px 8px; }
+    .report-table td { padding: 12px 8px; vertical-align: top; color: var(--muted); font-size: .9rem; }
+    .completion-score { font-family: "Space Mono", monospace; color: var(--cyan); font-size: clamp(3rem, 8vw, 6rem); line-height: 1; }
+    .hidden { display: none !important; }
+    @keyframes reveal { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 1100px) {
+      .dashboard-grid { grid-template-columns: 220px minmax(0, 1fr); }
+      .right-panel { grid-column: 1 / -1; }
+      .right-panel-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    }
+    @media (max-width: 760px) {
+      .dashboard-grid { grid-template-columns: 1fr; padding: 10px; }
+      .left-panel { order: 2; }
+      .centre-panel { order: 1; }
+      .right-panel { order: 3; }
+      .right-panel-inner { grid-template-columns: 1fr; }
+      .case-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .case-button { font-size: .8rem; }
+      .briefing-card { min-height: 430px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js" type="text/javascript"></script>
+  <script src="/_sdk/935a53bc2e11fb8d.data_sdk.js" type="text/javascript" integrity="sha512-qr2oyPnEys1WebcOABaRh6hG77r5PWpqeWW6JTKbRJqly/INsfBi31CVNlTmHqjgeLpkVmmHZJUdxSx/32tOFQ=="></script>
+  <script src="/_sdk/6030e540d4419216.resizing_sdk.js" type="text/javascript" integrity="sha512-b5KWzyoXsbWP4smq4sftIi6Kts4YVBpBsz0BwCViwbBJkK64a3/Z6ZMdWA+qnplNcXw4mhZeqvQi3mOosiRJdA=="></script>
+ </head>
+ <body data-template-id="__page-root" style="background: rgb(15, 23, 42);">
+  <div class="mission-shell">
+   <div class="dashboard-grid">
+    <aside class="control-panel left-panel p-4" aria-label="Mission navigation">
+     <header class="pb-4 border-b border-cyan-900/60">
+      <div class="flex items-center justify-between"><span class="panel-heading">SmartCity Engineering</span> <span class="signal-dot" aria-label="Systems online"></span>
+      </div>
+      <h1 data-template-id="sidebar-title" class="canva-text mt-3 font-bold leading-tight" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 32px;">MISSION 3</h1>
+      <p data-template-id="sidebar-subtitle" class="canva-text mt-2 text-sm text-slate-300" style="color: rgb(34, 211, 238); font-weight: 600; font-style: normal; font-size: 16px;">IoT System Investigator</p>
+     </header>
+     <nav class="mt-5" aria-label="Investigation cases">
+      <p data-template-id="case-select-label" class="canva-text panel-heading mb-3" style="color: rgb(34, 211, 238); font-weight: 400; font-style: normal; font-size: 16px;">Case Selection</p>
+      <div class="case-nav space-y-2"><button class="case-button active" type="button" data-case-target="briefing" id="nav-briefing"><span data-template-id="nav-briefing-text" class="canva-text" style="color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Mission Briefing</span></button> <button class="case-button" type="button" data-case-target="guided" id="nav-guided" disabled=""><span data-template-id="nav-guided-text" class="canva-text" style="color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Guided · Smart Classroom</span></button> <button class="case-button" type="button" data-case-target="home" id="nav-home" disabled=""><span data-template-id="nav-home-text" class="canva-text" style="color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Case 1 · Smart Home</span></button> <button class="case-button" type="button" data-case-target="agriculture" id="nav-agriculture" disabled=""><span data-template-id="nav-agriculture-text" class="canva-text" style="color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Case 2 · Smart Agriculture</span></button> <button class="case-button" type="button" data-case-target="healthcare" id="nav-healthcare" disabled=""><span data-template-id="nav-healthcare-text" class="canva-text" style="color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Case 3 · Smart Healthcare</span></button> <button class="case-button" type="button" data-case-target="factory" id="nav-factory" disabled=""><span data-template-id="nav-factory-text" class="canva-text" style="color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Case 4 · Smart Factory</span></button> <button class="case-button" type="button" data-case-target="parking" id="nav-parking" disabled=""><span data-template-id="nav-parking-text" class="canva-text" style="color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Case 5 · Smart Parking</span></button>
+      </div>
+     </nav>
+     <section class="mt-6 pt-5 border-t border-cyan-900/60" aria-labelledby="mission-progress-title">
+      <h2 data-template-id="mission-progress-title" class="canva-text panel-heading" style="color: rgb(34, 211, 238); font-weight: 400; font-style: normal; font-size: 24px;">Mission Progress</h2>
+      <div class="flex justify-between mt-3 text-sm"><span data-template-id="progress-label" class="canva-text text-slate-300" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">Completed cases</span> <strong id="progress-number" aria-live="polite">0 / 5</strong>
+      </div>
+      <div class="progress-track mt-2" aria-label="Mission progress">
+       <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <div class="mt-5">
+       <p data-template-id="score-label" class="canva-text panel-heading" style="color: rgb(34, 211, 238); font-weight: 400; font-style: normal; font-size: 16px;">Current Score</p>
+       <p class="mt-2 text-3xl font-bold text-cyan-300"><span id="live-score" aria-live="polite">0</span><span class="text-base text-slate-400"> / 50</span></p>
+      </div>
+     </section>
+    </aside>
+    <main class="centre-panel min-w-0" aria-live="polite">
+     <section id="screen-briefing" class="screen active" aria-labelledby="briefing-title">
+      <div class="briefing-card">
+       <p data-template-id="briefing-kicker" class="canva-text mission-number" style="color: rgb(34, 211, 238); font-weight: 700; font-style: normal; font-size: 16px;">MISSION 3</p>
+       <h2 data-template-id="briefing-title" class="canva-text mt-4 font-bold text-4xl md:text-6xl leading-none" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 24px;">IoT System Investigator</h2>
+       <p data-template-id="briefing-story" class="canva-text mt-7 max-w-2xl text-lg md:text-xl text-slate-200 leading-relaxed" style="color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Welcome back, Senior IoT Systems Engineer. SmartCity systems are operating again.</p>
+       <p data-template-id="briefing-detail" class="canva-text mt-4 max-w-2xl text-slate-300 leading-relaxed" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">Before approving new city-wide deployments, every IoT installation must pass a technical investigation. Inspect each system, identify every component, and explain why it belongs in its category.</p><button data-template-id="start-button" class="canva-button primary-action mt-9 w-fit" type="button" id="start-button" style="background: rgb(34, 211, 238); color: rgb(6, 32, 51); font-weight: 700; font-style: normal; font-size: 16px;">Start Investigation</button>
+      </div>
+     </section>
+     <section id="screen-howto" class="screen" aria-labelledby="howto-title">
+      <div class="briefing-card">
+       <p data-template-id="howto-kicker" class="canva-text mission-number" style="color: rgb(34, 211, 238); font-weight: 700; font-style: normal; font-size: 16px;">OPERATING PROTOCOL</p>
+       <h2 data-template-id="howto-title" class="canva-text mt-4 font-bold text-4xl" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 24px;">How To Play</h2>
+       <ol class="mt-7 space-y-4 text-slate-200 list-decimal pl-6 leading-relaxed">
+        <li data-template-id="howto-step-1" class="canva-text" style="color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Review each incident report and evidence card carefully.</li>
+        <li data-template-id="howto-step-2" class="canva-text" style="color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Classify every device into the correct IoT component category.</li>
+        <li data-template-id="howto-step-3" class="canva-text" style="color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Write one or two sentences explaining your engineering reasoning.</li>
+        <li data-template-id="howto-step-4" class="canva-text" style="color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Submit the investigation, read the report, and correct mistakes before continuing.</li>
+       </ol><button data-template-id="begin-guided-button" class="canva-button primary-action mt-9 w-fit" type="button" id="begin-guided-button" style="background: rgb(34, 211, 238); color: rgb(6, 32, 51); font-weight: 700; font-style: normal; font-size: 16px;">Begin Guided Investigation</button>
+      </div>
+     </section>
+     <section id="screen-guided" class="screen case-screen" data-case="guided" aria-labelledby="guided-title">
+      <div class="case-card">
+       <div class="case-topline p-5">
+        <p data-template-id="guided-kicker" class="canva-text mission-number" style="color: rgb(34, 211, 238); font-weight: 700; font-style: normal; font-size: 16px;">GUIDED INVESTIGATION</p>
+        <h2 data-template-id="guided-title" class="canva-text mt-2 font-bold text-3xl" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 24px;">Smart Classroom</h2>
+        <p data-template-id="guided-scenario" class="canva-text mt-3 text-slate-300" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">A classroom system automatically responds to occupancy and gives teaching staff visibility over the room.</p>
+       </div>
+       <div class="p-5">
+        <h3 data-template-id="guided-evidence-heading" class="canva-text panel-heading" style="color: rgb(34, 211, 238); font-weight: 400; font-style: normal; font-size: 19px;">Evidence Cards</h3>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-3">
+         <div data-template-id="guided-evidence-1" class="canva-card evidence-card p-3 text-sm" style="background: rgba(34, 211, 238, 0.06); color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Occupancy Sensor detects whether students are present.</div>
+         <div data-template-id="guided-evidence-2" class="canva-card evidence-card p-3 text-sm" style="background: rgba(34, 211, 238, 0.06); color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Wi-Fi transfers information between classroom devices.</div>
+         <div data-template-id="guided-evidence-3" class="canva-card evidence-card p-3 text-sm" style="background: rgba(34, 211, 238, 0.06); color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Smart lighting responds after the system decides the room is in use.</div>
+        </div>
+        <div class="mt-6">
+         <h3 data-template-id="guided-task-heading" class="canva-text font-bold text-xl" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 19px;">Classify the Device Inventory</h3>
+         <p data-template-id="guided-task-copy" class="canva-text mt-1 text-sm text-slate-300" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">Match every device to one IoT component category and explain your reasoning.</p>
+         <div class="mt-4 space-y-3" data-rows="guided">
+          <div class="device-row rounded-xl p-4" data-answer="Sensor">
+           <div class="grid md:grid-cols-[1fr_220px] gap-3 items-center">
+            <strong data-template-id="guided-device-1" class="canva-text" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 16px;">Occupancy Sensor</strong><select aria-label="Classification for Occupancy Sensor" class="classification"><option value="">Choose component</option><option>Sensor</option><option>Connectivity</option><option>Processing Unit</option><option>Actuator</option><option>User Interface</option><option>Cloud Platform</option></select>
+           </div><label class="sr-only" for="guided-justification-1">Engineering justification</label><textarea id="guided-justification-1" class="justification mt-3" placeholder="Write one or two sentences explaining your choice."></textarea>
+          </div>
+          <div class="device-row rounded-xl p-4" data-answer="Connectivity">
+           <div class="grid md:grid-cols-[1fr_220px] gap-3 items-center">
+            <strong data-template-id="guided-device-2" class="canva-text" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 16px;">Wi-Fi</strong><select aria-label="Classification for Wi-Fi" class="classification"><option value="">Choose component</option><option>Sensor</option><option>Connectivity</option><option>Processing Unit</option><option>Actuator</option><option>User Interface</option><option>Cloud Platform</option></select>
+           </div><label class="sr-only" for="guided-justification-2">Engineering justification</label><textarea id="guided-justification-2" class="justification mt-3" placeholder="Write one or two sentences explaining your choice."></textarea>
+          </div>
+          <div class="device-row rounded-xl p-4" data-answer="Processing Unit">
+           <div class="grid md:grid-cols-[1fr_220px] gap-3 items-center">
+            <strong data-template-id="guided-device-3" class="canva-text" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 16px;">ESP32 Controller</strong><select aria-label="Classification for ESP32 Controller" class="classification"><option value="">Choose component</option><option>Sensor</option><option>Connectivity</option><option>Processing Unit</option><option>Actuator</option><option>User Interface</option><option>Cloud Platform</option></select>
+           </div><label class="sr-only" for="guided-justification-3">Engineering justification</label><textarea id="guided-justification-3" class="justification mt-3" placeholder="Write one or two sentences explaining your choice."></textarea>
+          </div>
+          <div class="device-row rounded-xl p-4" data-answer="Actuator">
+           <div class="grid md:grid-cols-[1fr_220px] gap-3 items-center">
+            <strong data-template-id="guided-device-4" class="canva-text" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 16px;">Smart Lighting</strong><select aria-label="Classification for Smart Lighting" class="classification"><option value="">Choose component</option><option>Sensor</option><option>Connectivity</option><option>Processing Unit</option><option>Actuator</option><option>User Interface</option><option>Cloud Platform</option></select>
+           </div><label class="sr-only" for="guided-justification-4">Engineering justification</label><textarea id="guided-justification-4" class="justification mt-3" placeholder="Write one or two sentences explaining your choice."></textarea>
+          </div>
+          <div class="device-row rounded-xl p-4" data-answer="User Interface">
+           <div class="grid md:grid-cols-[1fr_220px] gap-3 items-center">
+            <strong data-template-id="guided-device-5" class="canva-text" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 16px;">Lecturer Dashboard</strong><select aria-label="Classification for Lecturer Dashboard" class="classification"><option value="">Choose component</option><option>Sensor</option><option>Connectivity</option><option>Processing Unit</option><option>Actuator</option><option>User Interface</option><option>Cloud Platform</option></select>
+           </div><label class="sr-only" for="guided-justification-5">Engineering justification</label><textarea id="guided-justification-5" class="justification mt-3" placeholder="Write one or two sentences explaining your choice."></textarea>
+          </div>
+         </div>
+        </div>
+        <div class="mt-6 flex flex-wrap gap-3"><button data-template-id="guided-submit-button" class="canva-button primary-action submit-case" type="button" data-submit="guided" style="background: rgb(34, 211, 238); color: rgb(6, 32, 51); font-weight: 700; font-style: normal; font-size: 16px;">Submit Guided Investigation</button> <button data-template-id="guided-next-button" class="canva-button secondary-action hidden next-case" type="button" data-next="home" style="background: transparent; color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 16px;">Open Case 1</button>
+        </div>
+        <div class="hidden mt-6 report-area" id="report-guided"></div>
+       </div>
+      </div>
+     </section>
+     <section id="screen-home" class="screen case-screen" data-case="home" aria-labelledby="home-title">
+      <div class="case-card">
+       <div class="case-topline p-5">
+        <p data-template-id="home-kicker" class="canva-text mission-number" style="color: rgb(34, 211, 238); font-weight: 700; font-style: normal; font-size: 16px;">CASE 1 · INCIDENT REPORT</p>
+        <h2 data-template-id="home-title" class="canva-text mt-2 font-bold text-3xl" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 24px;">Smart Home</h2>
+        <p data-template-id="home-scenario" class="canva-text mt-3 text-slate-300" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">Smoke was detected. The alarm activated. The homeowner received a notification.</p>
+       </div>
+       <div class="p-5">
+        <h3 data-template-id="home-evidence-heading" class="canva-text panel-heading" style="color: rgb(34, 211, 238); font-weight: 400; font-style: normal; font-size: 19px;">Evidence Cards</h3>
+        <div class="grid sm:grid-cols-3 gap-3 mt-3">
+         <div data-template-id="home-evidence-1" class="canva-card evidence-card p-3 text-sm" style="background: rgba(34, 211, 238, 0.06); color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Smoke is detected inside the home.</div>
+         <div data-template-id="home-evidence-2" class="canva-card evidence-card p-3 text-sm" style="background: rgba(34, 211, 238, 0.06); color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">A warning sound is activated.</div>
+         <div data-template-id="home-evidence-3" class="canva-card evidence-card p-3 text-sm" style="background: rgba(34, 211, 238, 0.06); color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">The homeowner receives an alert remotely.</div>
+        </div>
+        <h3 data-template-id="home-task-heading" class="canva-text font-bold text-xl mt-6" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 19px;">Investigate the Device Inventory</h3>
+        <p data-template-id="home-task-copy" class="canva-text mt-1 text-sm text-slate-300" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">Classify each device and explain why it has that role in the system.</p>
+        <div class="mt-4 space-y-3" data-rows="home"></div>
+        <div class="mt-6 flex flex-wrap gap-3">
+         <button data-template-id="home-submit-button" class="canva-button primary-action submit-case" type="button" data-submit="home" style="background: rgb(34, 211, 238); color: rgb(6, 32, 51); font-weight: 700; font-style: normal; font-size: 16px;">Submit Investigation</button><button data-template-id="home-next-button" class="canva-button secondary-action hidden next-case" type="button" data-next="agriculture" style="background: transparent; color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 16px;">Continue to Case 2</button>
+        </div>
+        <div class="hidden mt-6 report-area" id="report-home"></div>
+       </div>
+      </div>
+     </section>
+     <section id="screen-agriculture" class="screen case-screen" data-case="agriculture" aria-labelledby="agriculture-title">
+      <div class="case-card">
+       <div class="case-topline p-5">
+        <p data-template-id="agriculture-kicker" class="canva-text mission-number" style="color: rgb(34, 211, 238); font-weight: 700; font-style: normal; font-size: 16px;">CASE 2 · INCIDENT REPORT</p>
+        <h2 data-template-id="agriculture-title" class="canva-text mt-2 font-bold text-3xl" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 24px;">Smart Agriculture</h2>
+        <p data-template-id="agriculture-scenario" class="canva-text mt-3 text-slate-300" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">An automated irrigation system waters crops whenever soil moisture becomes too low.</p>
+       </div>
+       <div class="p-5">
+        <h3 data-template-id="agriculture-evidence-heading" class="canva-text panel-heading" style="color: rgb(34, 211, 238); font-weight: 400; font-style: normal; font-size: 19px;">Evidence Cards</h3>
+        <div class="grid sm:grid-cols-3 gap-3 mt-3">
+         <div data-template-id="agriculture-evidence-1" class="canva-card evidence-card p-3 text-sm" style="background: rgba(34, 211, 238, 0.06); color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Field conditions are measured continuously.</div>
+         <div data-template-id="agriculture-evidence-2" class="canva-card evidence-card p-3 text-sm" style="background: rgba(34, 211, 238, 0.06); color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Long-range data moves between the field and services.</div>
+         <div data-template-id="agriculture-evidence-3" class="canva-card evidence-card p-3 text-sm" style="background: rgba(34, 211, 238, 0.06); color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Water is delivered only when needed.</div>
+        </div>
+        <h3 data-template-id="agriculture-task-heading" class="canva-text font-bold text-xl mt-6" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 19px;">Investigate the Device Inventory</h3>
+        <p data-template-id="agriculture-task-copy" class="canva-text mt-1 text-sm text-slate-300" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">Identify how each device contributes to automated irrigation.</p>
+        <div class="mt-4 space-y-3" data-rows="agriculture"></div>
+        <div class="mt-6 flex flex-wrap gap-3">
+         <button data-template-id="agriculture-submit-button" class="canva-button primary-action submit-case" type="button" data-submit="agriculture" style="background: rgb(34, 211, 238); color: rgb(6, 32, 51); font-weight: 700; font-style: normal; font-size: 16px;">Submit Investigation</button><button data-template-id="agriculture-next-button" class="canva-button secondary-action hidden next-case" type="button" data-next="healthcare" style="background: transparent; color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 16px;">Continue to Case 3</button>
+        </div>
+        <div class="hidden mt-6 report-area" id="report-agriculture"></div>
+       </div>
+      </div>
+     </section>
+     <section id="screen-healthcare" class="screen case-screen" data-case="healthcare" aria-labelledby="healthcare-title">
+      <div class="case-card">
+       <div class="case-topline p-5">
+        <p data-template-id="healthcare-kicker" class="canva-text mission-number" style="color: rgb(34, 211, 238); font-weight: 700; font-style: normal; font-size: 16px;">CASE 3 · INCIDENT REPORT</p>
+        <h2 data-template-id="healthcare-title" class="canva-text mt-2 font-bold text-3xl" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 24px;">Smart Healthcare</h2>
+        <p data-template-id="healthcare-scenario" class="canva-text mt-3 text-slate-300" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">A patient wears a heart-rate monitoring device. Healthcare staff receive alerts.</p>
+       </div>
+       <div class="p-5">
+        <h3 data-template-id="healthcare-evidence-heading" class="canva-text panel-heading" style="color: rgb(34, 211, 238); font-weight: 400; font-style: normal; font-size: 19px;">Evidence Cards</h3>
+        <div class="grid sm:grid-cols-3 gap-3 mt-3">
+         <div data-template-id="healthcare-evidence-1" class="canva-card evidence-card p-3 text-sm" style="background: rgba(34, 211, 238, 0.06); color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">A wearable captures patient health data.</div>
+         <div data-template-id="healthcare-evidence-2" class="canva-card evidence-card p-3 text-sm" style="background: rgba(34, 211, 238, 0.06); color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Readings travel wirelessly to a nearby smart device.</div>
+         <div data-template-id="healthcare-evidence-3" class="canva-card evidence-card p-3 text-sm" style="background: rgba(34, 211, 238, 0.06); color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Staff need remote access to alerts and records.</div>
+        </div>
+        <h3 data-template-id="healthcare-task-heading" class="canva-text font-bold text-xl mt-6" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 19px;">Investigate the Device Inventory</h3>
+        <p data-template-id="healthcare-task-copy" class="canva-text mt-1 text-sm text-slate-300" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">Distinguish carefully between local processing, connectivity, cloud services, and staff interfaces.</p>
+        <div class="mt-4 space-y-3" data-rows="healthcare"></div>
+        <div class="mt-6 flex flex-wrap gap-3">
+         <button data-template-id="healthcare-submit-button" class="canva-button primary-action submit-case" type="button" data-submit="healthcare" style="background: rgb(34, 211, 238); color: rgb(6, 32, 51); font-weight: 700; font-style: normal; font-size: 16px;">Submit Investigation</button><button data-template-id="healthcare-next-button" class="canva-button secondary-action hidden next-case" type="button" data-next="factory" style="background: transparent; color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 16px;">Continue to Case 4</button>
+        </div>
+        <div class="hidden mt-6 report-area" id="report-healthcare"></div>
+       </div>
+      </div>
+     </section>
+     <section id="screen-factory" class="screen case-screen" data-case="factory" aria-labelledby="factory-title">
+      <div class="case-card">
+       <div class="case-topline p-5">
+        <p data-template-id="factory-kicker" class="canva-text mission-number" style="color: rgb(34, 211, 238); font-weight: 700; font-style: normal; font-size: 16px;">CASE 4 · INCIDENT REPORT</p>
+        <h2 data-template-id="factory-title" class="canva-text mt-2 font-bold text-3xl" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 24px;">Smart Factory</h2>
+        <p data-template-id="factory-scenario" class="canva-text mt-3 text-slate-300" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">Production data is continuously monitored. Managers review historical reports remotely.</p>
+       </div>
+       <div class="p-5">
+        <h3 data-template-id="factory-evidence-heading" class="canva-text panel-heading" style="color: rgb(34, 211, 238); font-weight: 400; font-style: normal; font-size: 19px;">Evidence Cards</h3>
+        <div class="grid sm:grid-cols-3 gap-3 mt-3">
+         <div data-template-id="factory-evidence-1" class="canva-card evidence-card p-3 text-sm" style="background: rgba(34, 211, 238, 0.06); color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Machine performance data is gathered on the production floor.</div>
+         <div data-template-id="factory-evidence-2" class="canva-card evidence-card p-3 text-sm" style="background: rgba(34, 211, 238, 0.06); color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">A local industrial system handles operational decisions.</div>
+         <div data-template-id="factory-evidence-3" class="canva-card evidence-card p-3 text-sm" style="background: rgba(34, 211, 238, 0.06); color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Historical reports are reviewed away from the factory.</div>
+        </div>
+        <h3 data-template-id="factory-task-heading" class="canva-text font-bold text-xl mt-6" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 19px;">Investigate the Device Inventory</h3>
+        <p data-template-id="factory-task-copy" class="canva-text mt-1 text-sm text-slate-300" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">Explain the different roles of local industrial control and cloud analysis.</p>
+        <div class="mt-4 space-y-3" data-rows="factory"></div>
+        <div class="mt-6 flex flex-wrap gap-3">
+         <button data-template-id="factory-submit-button" class="canva-button primary-action submit-case" type="button" data-submit="factory" style="background: rgb(34, 211, 238); color: rgb(6, 32, 51); font-weight: 700; font-style: normal; font-size: 16px;">Submit Investigation</button><button data-template-id="factory-next-button" class="canva-button secondary-action hidden next-case" type="button" data-next="parking" style="background: transparent; color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 16px;">Continue to Case 5</button>
+        </div>
+        <div class="hidden mt-6 report-area" id="report-factory"></div>
+       </div>
+      </div>
+     </section>
+     <section id="screen-parking" class="screen case-screen" data-case="parking" aria-labelledby="parking-title">
+      <div class="case-card">
+       <div class="case-topline p-5">
+        <p data-template-id="parking-kicker" class="canva-text mission-number" style="color: rgb(34, 211, 238); font-weight: 700; font-style: normal; font-size: 16px;">CASE 5 · INCIDENT REPORT</p>
+        <h2 data-template-id="parking-title" class="canva-text mt-2 font-bold text-3xl" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 24px;">Smart Parking</h2>
+        <p data-template-id="parking-scenario" class="canva-text mt-3 text-slate-300" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">Drivers locate available parking spaces using a mobile application.</p>
+       </div>
+       <div class="p-5">
+        <h3 data-template-id="parking-evidence-heading" class="canva-text panel-heading" style="color: rgb(34, 211, 238); font-weight: 400; font-style: normal; font-size: 19px;">Evidence Cards</h3>
+        <div class="grid sm:grid-cols-3 gap-3 mt-3">
+         <div data-template-id="parking-evidence-1" class="canva-card evidence-card p-3 text-sm" style="background: rgba(34, 211, 238, 0.06); color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Each parking bay reports whether it is occupied.</div>
+         <div data-template-id="parking-evidence-2" class="canva-card evidence-card p-3 text-sm" style="background: rgba(34, 211, 238, 0.06); color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Availability data travels across the city.</div>
+         <div data-template-id="parking-evidence-3" class="canva-card evidence-card p-3 text-sm" style="background: rgba(34, 211, 238, 0.06); color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Drivers use an app to find a free space.</div>
+        </div>
+        <h3 data-template-id="parking-task-heading" class="canva-text font-bold text-xl mt-6" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 19px;">Investigate the Device Inventory</h3>
+        <p data-template-id="parking-task-copy" class="canva-text mt-1 text-sm text-slate-300" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">Use the incident evidence to analyse the complete parking system.</p>
+        <div class="mt-4 space-y-3" data-rows="parking"></div>
+        <div class="mt-6 flex flex-wrap gap-3">
+         <button data-template-id="parking-submit-button" class="canva-button primary-action submit-case" type="button" data-submit="parking" style="background: rgb(34, 211, 238); color: rgb(6, 32, 51); font-weight: 700; font-style: normal; font-size: 16px;">Submit Investigation</button><button data-template-id="parking-next-button" class="canva-button secondary-action hidden next-case" type="button" data-next="completion" style="background: transparent; color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 16px;">View Mission Report</button>
+        </div>
+        <div class="hidden mt-6 report-area" id="report-parking"></div>
+       </div>
+      </div>
+     </section>
+     <section id="screen-completion" class="screen" aria-labelledby="completion-title">
+      <div class="briefing-card">
+       <p data-template-id="completion-kicker" class="canva-text mission-number" style="color: rgb(34, 211, 238); font-weight: 700; font-style: normal; font-size: 16px;">MISSION REPORT</p>
+       <h2 data-template-id="completion-title" class="canva-text mt-3 text-4xl font-bold" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 24px;">Investigation Complete</h2>
+       <p class="completion-score mt-7"><span id="final-score">0</span><span class="text-xl text-slate-400"> / 50</span></p>
+       <div class="grid md:grid-cols-2 gap-4 mt-7">
+        <div class="case-card p-4">
+         <p data-template-id="performance-label" class="canva-text panel-heading" style="color: rgb(34, 211, 238); font-weight: 400; font-style: normal; font-size: 16px;">Performance Level</p>
+         <p id="performance-level" class="mt-2 text-xl font-bold text-emerald-300"></p>
+        </div>
+        <div class="case-card p-4">
+         <p data-template-id="accuracy-label" class="canva-text panel-heading" style="color: rgb(34, 211, 238); font-weight: 400; font-style: normal; font-size: 16px;">Accuracy</p>
+         <p id="accuracy-value" class="mt-2 text-xl font-bold text-cyan-300"></p>
+        </div>
+       </div>
+       <section class="mt-6">
+        <h3 data-template-id="engineering-summary-heading" class="canva-text font-bold text-xl" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 19px;">Engineering Summary</h3>
+        <p id="engineering-summary" class="mt-2 text-slate-200 leading-relaxed"></p>
+       </section>
+       <section class="mt-6">
+        <h3 data-template-id="case-breakdown-heading" class="canva-text font-bold text-xl" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 19px;">Case Breakdown</h3>
+        <div id="case-breakdown" class="mt-3 grid sm:grid-cols-2 gap-3"></div>
+       </section>
+       <section class="mt-7 case-card p-5">
+        <h3 data-template-id="reflection-heading" class="canva-text font-bold text-xl" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 19px;">Engineering Reflection</h3>
+        <p data-template-id="reflection-prompt" class="canva-text mt-2 text-slate-300 leading-relaxed" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">A university plans to install a Smart Energy Management System. Identify the IoT components required and explain why each component is necessary.</p><label data-template-id="reflection-label" class="canva-text block mt-4 mb-2 font-semibold" for="reflection-response" style="color: rgb(248, 250, 252); font-weight: 600; font-style: normal; font-size: 16px;">Your engineering response</label><textarea id="reflection-response" placeholder="Write your engineering reflection here."></textarea>
+        <p data-template-id="reflection-note" class="canva-text mt-2 text-sm text-amber-200" style="color: rgb(253, 230, 138); font-weight: 400; font-style: normal; font-size: 16px;">This reflection is not automatically graded.</p>
+       </section>
+       <p data-template-id="completion-message" class="canva-text mt-7 text-emerald-200 font-semibold" style="color: rgb(167, 243, 208); font-weight: 600; font-style: normal; font-size: 16px;">Mission completed. Return to the main portal to continue your learning journey.</p>
+       <div class="flex flex-wrap gap-3 mt-5">
+        <button data-template-id="replay-button" class="canva-button primary-action" type="button" id="replay-button" style="background: rgb(34, 211, 238); color: rgb(6, 32, 51); font-weight: 700; font-style: normal; font-size: 16px;">Replay Mission</button><button data-template-id="return-button" class="canva-button secondary-action" type="button" id="return-button" style="background: transparent; color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 16px;">Return to Main Portal</button>
+       </div>
+      </div>
+     </section>
+    </main>
+    <aside class="control-panel right-panel p-4" aria-label="Investigation controls">
+     <div class="right-panel-inner">
+      <section>
+       <p data-template-id="report-panel-heading" class="canva-text panel-heading" style="color: rgb(34, 211, 238); font-weight: 400; font-style: normal; font-size: 16px;">Investigation Report</p>
+       <h2 id="current-case-name" class="mt-2 font-bold text-xl">Mission Briefing</h2>
+       <div class="mt-5 space-y-3">
+        <div class="check-item" id="check-evidence">
+         <span class="check-icon">1</span><span data-template-id="check-evidence-text" class="canva-text" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">Review evidence</span>
+        </div>
+        <div class="check-item" id="check-classification">
+         <span class="check-icon">2</span><span data-template-id="check-classification-text" class="canva-text" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">Classify every device</span>
+        </div>
+        <div class="check-item" id="check-justification">
+         <span class="check-icon">3</span><span data-template-id="check-justification-text" class="canva-text" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">Add engineering reasoning</span>
+        </div>
+        <div class="check-item" id="check-submit">
+         <span class="check-icon">4</span><span data-template-id="check-submit-text" class="canva-text" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">Submit investigation</span>
+        </div>
+       </div>
+      </section>
+      <section class="mt-7 md:mt-0">
+       <p data-template-id="confidence-heading" class="canva-text panel-heading" style="color: rgb(34, 211, 238); font-weight: 400; font-style: normal; font-size: 16px;">Investigation Confidence</p>
+       <p id="confidence-value" class="mt-2 text-3xl font-bold text-amber-300" aria-live="polite">0%</p>
+       <div class="progress-track mt-3">
+        <div class="progress-fill" id="confidence-fill"></div>
+       </div>
+       <p data-template-id="confidence-copy" class="canva-text mt-3 text-sm text-slate-300" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">Confidence rises as you complete the evidence, classifications, and justifications.</p>
+       <div class="mt-7 pt-5 border-t border-cyan-900/60">
+        <p data-template-id="category-key-heading" class="canva-text panel-heading" style="color: rgb(34, 211, 238); font-weight: 400; font-style: normal; font-size: 16px;">Component Key</p>
+        <ul class="mt-3 space-y-2 text-sm text-slate-300">
+         <li><strong class="text-cyan-300">Sensor</strong> — gathers data</li>
+         <li><strong class="text-cyan-300">Connectivity</strong> — transfers data</li>
+         <li><strong class="text-cyan-300">Processing Unit</strong> — analyses or decides</li>
+         <li><strong class="text-cyan-300">Actuator</strong> — performs an action</li>
+         <li><strong class="text-cyan-300">User Interface</strong> — presents information</li>
+         <li><strong class="text-cyan-300">Cloud Platform</strong> — stores or analyses at scale</li>
+        </ul>
+       </div>
+      </section>
+     </div>
+    </aside>
+   </div>
+  </div>
+  <script src="/_sdk/b23f1f6ec78e9bd4.editing_sdk.js" integrity="sha512-WFdQutvUZzxrmcHkL8cbfuFDTeF8Cn8Bt3yqX/a/OdiqPz/t9UcjsIsZK7D+tMTmC2JTwhwRJNyfcHmIWhG8Wg=="></script>
+  <script>
+    const cases = {
+      home: {
+        label: "Case 1 · Smart Home",
+        insight: "Wi-Fi transfers the smoke alert between devices. It does not decide whether smoke is dangerous or activate the siren.",
+        devices: [
+          ["Smoke Sensor", "Sensor", "It detects smoke particles and sends environmental data into the system.", "A sensor observes conditions; it does not trigger the alarm itself."],
+          ["Wi-Fi Router", "Connectivity", "It transfers alert data between the smart hub, mobile application, and network.", "A router carries information rather than analysing it."],
+          ["Smart Hub", "Processing Unit", "It processes the smoke event and decides which connected actions should happen.", "The hub makes system decisions using incoming data."],
+          ["Alarm Siren", "Actuator", "It produces a physical audible warning after receiving a command.", "An actuator performs an output action in the real world."],
+          ["Mobile Application", "User Interface", "It presents the homeowner with the smoke notification.", "The application lets a person view and interact with system information."]
+        ]
+      },
+      agriculture: {
+        label: "Case 2 · Smart Agriculture",
+        insight: "Low soil moisture is data. The water pump is the component that physically changes the environment in response.",
+        devices: [
+          ["Soil Moisture Sensor", "Sensor", "It measures the water content in soil and supplies data to the irrigation system.", "It observes a physical condition, which makes it a sensor."],
+          ["LoRaWAN Gateway", "Connectivity", "It relays long-range data between field devices and the wider network.", "The gateway communicates data; it does not control irrigation decisions."],
+          ["ESP32 Controller", "Processing Unit", "It compares moisture data with the irrigation threshold and controls the response.", "A controller processes inputs and makes programmed decisions."],
+          ["Water Pump", "Actuator", "It physically moves water to irrigate crops after receiving a command.", "It creates a physical output, so it is an actuator."],
+          ["Farmer Dashboard", "User Interface", "It displays irrigation status and sensor information for the farmer.", "It is the human-facing view of the system."]
+        ]
+      },
+      healthcare: {
+        label: "Case 3 · Smart Healthcare",
+        insight: "Bluetooth is a connectivity method, while a cloud platform provides remote storage, scaling, and analysis services.",
+        devices: [
+          ["Heart Rate Sensor", "Sensor", "It measures the patient's heart rate and produces health monitoring data.", "It gathers physical data from the patient."],
+          ["Bluetooth", "Connectivity", "It transfers readings wirelessly from the wearable to a nearby device.", "Bluetooth communicates information; it is not a processing device."],
+          ["Smartphone Processor", "Processing Unit", "It can process wearable readings, run app logic, and decide when to forward alerts.", "The processor interprets inputs and runs program instructions."],
+          ["Cloud Platform", "Cloud Platform", "It can store records, analyse trends, and deliver alerts remotely at scale.", "Cloud platforms provide hosted computing and storage beyond the local device."],
+          ["Hospital Dashboard", "User Interface", "It gives healthcare staff a readable view of patient readings and alerts.", "A dashboard enables people to inspect and act on information."]
+        ]
+      },
+      factory: {
+        label: "Case 4 · Smart Factory",
+        insight: "An industrial controller manages immediate operational decisions, while cloud analytics supports longer-term remote analysis.",
+        devices: [
+          ["Machine Sensor", "Sensor", "It captures production or machine-condition data from factory equipment.", "It measures the physical system, which is the sensor role."],
+          ["Ethernet", "Connectivity", "It carries production data between equipment, controllers, and network services.", "Ethernet is a data transport method."],
+          ["Industrial Controller", "Processing Unit", "It processes local machine data and controls industrial logic in real time.", "It is designed to run control decisions from incoming information."],
+          ["Cloud Analytics Platform", "Cloud Platform", "It stores historical production data and analyses it remotely over time.", "Cloud analytics operates beyond the local factory network and supports scalable reports."],
+          ["Manager Dashboard", "User Interface", "It presents historical reports and current production insights to managers.", "Managers use it to view system information."]
+        ]
+      },
+      parking: {
+        label: "Case 5 · Smart Parking",
+        insight: "The parking mobile app shows availability to drivers, while the edge controller processes nearby sensor data before it reaches cloud services.",
+        devices: [
+          ["Parking Occupancy Sensor", "Sensor", "It detects whether a parking bay is occupied or available.", "It gathers the physical occupancy condition."],
+          ["Cellular Network", "Connectivity", "It transfers parking availability data across the city network.", "A cellular network transports data rather than analysing it."],
+          ["Edge Controller", "Processing Unit", "It processes nearby sensor data and can make fast local decisions.", "Edge processing happens close to the devices that generate data."],
+          ["Cloud Platform", "Cloud Platform", "It stores broader parking data and supports city-wide services.", "The cloud offers remote storage and scalable platform functions."],
+          ["Parking Mobile App", "User Interface", "It shows drivers where available spaces are located.", "It is the human-facing interface for the parking system."]
+        ]
+      }
+    };
+
+    const state = { completed: {}, scoreByCase: {}, current: "briefing" };
+    const optionList = `<option value="">Choose component</option><option>Sensor</option><option>Connectivity</option><option>Processing Unit</option><option>Actuator</option><option>User Interface</option><option>Cloud Platform</option>`;
+
+    function createRows(caseName) {
+      const host = document.querySelector(`[data-rows="${caseName}"]`);
+      if (!host || host.children.length) return;
+      cases[caseName].devices.forEach((device, index) => {
+        const row = document.createElement("div");
+        row.className = "device-row rounded-xl p-4";
+        row.dataset.answer = device[1];
+        row.dataset.device = device[0];
+        row.dataset.explanation = device[2];
+        row.dataset.misconception = device[3];
+        row.innerHTML = `
+          <div class="grid md:grid-cols-[1fr_220px] gap-3 items-center">
+            <strong>${device[0]}</strong>
+            <select class="classification" aria-label="Classification for ${device[0]}">${optionList}</select>
+          </div>
+          <label class="sr-only" for="${caseName}-justification-${index}">Engineering justification for ${device[0]}</label>
+          <textarea class="justification mt-3" id="${caseName}-justification-${index}" placeholder="Write one or two sentences explaining your choice."></textarea>
+        `;
+        host.appendChild(row);
+      });
+    }
+    Object.keys(cases).forEach(createRows);
+
+    function showScreen(name) {
+      document.querySelectorAll(".screen").forEach(screen => screen.classList.remove("active"));
+      const target = document.getElementById(`screen-${name}`);
+      if (target) target.classList.add("active");
+      document.querySelectorAll(".case-button").forEach(btn => btn.classList.toggle("active", btn.dataset.caseTarget === name));
+      state.current = name;
+      const label = name === "briefing" ? "Mission Briefing" : name === "howto" ? "How to Play" : name === "completion" ? "Mission Report" : (name === "guided" ? "Guided Case · Smart Classroom" : cases[name].label);
+      document.getElementById("current-case-name").textContent = label;
+      updateChecklist();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function caseRows(caseName) {
+      return [...document.querySelectorAll(`[data-rows="${caseName}"] .device-row`)];
+    }
+
+    function updateChecklist() {
+      const activeRows = document.querySelector(`[data-rows="${state.current}"]`);
+      const rows = activeRows ? [...activeRows.querySelectorAll(".device-row")] : [];
+      const allClassified = rows.length > 0 && rows.every(row => row.querySelector(".classification").value);
+      const allJustified = rows.length > 0 && rows.every(row => row.querySelector(".justification").value.trim().length > 3);
+      const submitted = !!state.completed[state.current];
+      document.getElementById("check-evidence").classList.toggle("complete", rows.length > 0);
+      document.getElementById("check-classification").classList.toggle("complete", allClassified);
+      document.getElementById("check-justification").classList.toggle("complete", allJustified);
+      document.getElementById("check-submit").classList.toggle("complete", submitted);
+      const confidence = rows.length ? Math.round(((rows.length + (allClassified ? rows.length : rows.filter(row => row.querySelector(".classification").value).length) + (allJustified ? rows.length : rows.filter(row => row.querySelector(".justification").value.trim().length > 3).length)) / (rows.length * 3)) * 100) : 0;
+      document.getElementById("confidence-value").textContent = `${confidence}%`;
+      document.getElementById("confidence-fill").style.width = `${confidence}%`;
+    }
+
+    function updateProgress() {
+      const completedCount = Object.keys(state.completed).filter(key => key !== "guided").length;
+      const total = Object.values(state.scoreByCase).reduce((sum, score) => sum + score, 0);
+      document.getElementById("progress-number").textContent = `${completedCount} / 5`;
+      document.getElementById("progress-fill").style.width = `${completedCount * 20}%`;
+      document.getElementById("live-score").textContent = total;
+      ["home", "agriculture", "healthcare", "factory", "parking"].forEach(key => {
+        document.getElementById(`nav-${key}`).classList.toggle("done", !!state.completed[key]);
+      });
+    }
+
+    function renderReport(caseName, score) {
+      const area = document.getElementById(`report-${caseName}`);
+      const rows = caseRows(caseName);
+      const guided = caseName === "guided";
+      const insight = guided
+        ? "Notice that Wi-Fi itself never analyses information. It transfers information between devices."
+        : cases[caseName].insight;
+      let html = `<section class="case-card overflow-hidden"><div class="p-4 bg-cyan-400/10 border-b border-cyan-400/20"><h3 class="font-bold text-xl">Investigation Report ${guided ? "" : `· ${score}/10`}</h3><p class="text-sm text-slate-300 mt-1">Review every classification and improve any incorrect analysis before continuing.</p></div><div class="overflow-x-auto"><table class="report-table"><thead><tr><th>Device</th><th>Your classification</th><th>Correct classification</th><th>Status & engineering explanation</th></tr></thead><tbody>`;
+      rows.forEach(row => {
+        const selected = row.querySelector(".classification").value;
+        const correct = row.dataset.answer;
+        const isCorrect = selected === correct;
+        html += `<tr class="report-row"><td class="font-semibold text-slate-100">${row.dataset.device}</td><td>${selected || "No category selected"}</td><td class="text-cyan-200">${correct}</td><td class="${isCorrect ? "report-good" : "report-bad"}"><strong>${isCorrect ? "✓ Correct" : "⚠ Review needed"}</strong><br><span class="text-slate-300">${isCorrect ? row.dataset.explanation : `This device is best classified as ${correct}. ${row.dataset.misconception}`}</span></td></tr>`;
+      });
+      html += `</tbody></table></div></section><section class="insight rounded-xl p-4 mt-4"><p class="panel-heading text-amber-200">Engineering Insight</p><p class="mt-2 text-amber-50">${insight}</p></section>`;
+      area.innerHTML = html;
+      area.classList.remove("hidden");
+    }
+
+    function submitCase(caseName) {
+      const rows = caseRows(caseName);
+      const incomplete = rows.some(row => !row.querySelector(".classification").value || row.querySelector(".justification").value.trim().length < 4);
+      if (incomplete) {
+        rows.forEach(row => {
+          const needsAttention = !row.querySelector(".classification").value || row.querySelector(".justification").value.trim().length < 4;
+          row.style.borderColor = needsAttention ? "#F59E0B" : "";
+        });
+        return;
+      }
+      let correct = 0;
+      rows.forEach(row => {
+        const isCorrect = row.querySelector(".classification").value === row.dataset.answer;
+        row.classList.toggle("correct", isCorrect);
+        row.classList.toggle("incorrect", !isCorrect);
+        if (isCorrect) correct++;
+      });
+      const score = caseName === "guided" ? 0 : correct * 2;
+      state.completed[caseName] = true;
+      if (caseName !== "guided") state.scoreByCase[caseName] = score;
+      renderReport(caseName, score);
+      document.querySelector(`[data-next="${caseName === "guided" ? "home" : caseName === "home" ? "agriculture" : caseName === "agriculture" ? "healthcare" : caseName === "healthcare" ? "factory" : caseName === "factory" ? "parking" : "completion"}"]`).classList.remove("hidden");
+      if (caseName === "guided") document.getElementById("nav-home").disabled = false;
+      if (caseName === "home") document.getElementById("nav-agriculture").disabled = false;
+      if (caseName === "agriculture") document.getElementById("nav-healthcare").disabled = false;
+      if (caseName === "healthcare") document.getElementById("nav-factory").disabled = false;
+      if (caseName === "factory") document.getElementById("nav-parking").disabled = false;
+      updateProgress();
+      updateChecklist();
+    }
+
+    function showCompletion() {
+      const finalScore = Object.values(state.scoreByCase).reduce((sum, score) => sum + score, 0);
+      const accuracy = Math.round((finalScore / 50) * 100);
+      let level = "Investigation Trainee";
+      let summary = "Review the difference between connectivity, processing units, and cloud platforms before replaying the mission.";
+      if (finalScore >= 45) { level = "Senior Systems Investigator"; summary = "Excellent analysis. You correctly identified IoT components across the SmartCity systems and demonstrated strong systems thinking."; }
+      else if (finalScore >= 35) { level = "IoT Systems Analyst"; summary = "Strong investigation work. Review the few classifications marked for improvement to strengthen your technical explanations."; }
+      else if (finalScore >= 25) { level = "Technical Investigator"; summary = "You identified many core system components. Focus on why a device transfers, processes, stores, or presents information."; }
+      document.getElementById("final-score").textContent = finalScore;
+      document.getElementById("accuracy-value").textContent = `${accuracy}%`;
+      document.getElementById("performance-level").textContent = level;
+      document.getElementById("engineering-summary").textContent = summary;
+      const breakdown = document.getElementById("case-breakdown");
+      breakdown.innerHTML = "";
+      ["home", "agriculture", "healthcare", "factory", "parking"].forEach(key => {
+        const item = document.createElement("div");
+        item.className = "case-card p-3 flex justify-between items-center";
+        item.innerHTML = `<span>${cases[key].label}</span><strong class="text-cyan-300">${state.scoreByCase[key] || 0} / 10</strong>`;
+        breakdown.appendChild(item);
+      });
+      showScreen("completion");
+    }
+
+    function replayMission() {
+      state.completed = {};
+      state.scoreByCase = {};
+      document.querySelectorAll(".classification").forEach(el => el.value = "");
+      document.querySelectorAll(".justification").forEach(el => el.value = "");
+      document.querySelectorAll(".device-row").forEach(el => { el.classList.remove("correct", "incorrect"); el.style.borderColor = ""; });
+      document.querySelectorAll(".report-area").forEach(el => { el.innerHTML = ""; el.classList.add("hidden"); });
+      document.querySelectorAll(".next-case").forEach(el => el.classList.add("hidden"));
+      ["guided", "home", "agriculture", "healthcare", "factory", "parking"].forEach((key, index) => document.getElementById(`nav-${key}`).disabled = index !== 0);
+      document.getElementById("reflection-response").value = "";
+      updateProgress();
+      showScreen("briefing");
+    }
+
+    document.querySelectorAll(".case-button").forEach(button => button.addEventListener("click", () => showScreen(button.dataset.caseTarget)));
+    document.getElementById("start-button").addEventListener("click", () => showScreen("howto"));
+    document.getElementById("begin-guided-button").addEventListener("click", () => {
+      document.getElementById("nav-guided").disabled = false;
+      showScreen("guided");
+    });
+    document.querySelectorAll(".submit-case").forEach(button => button.addEventListener("click", () => submitCase(button.dataset.submit)));
+    document.querySelectorAll(".next-case").forEach(button => button.addEventListener("click", () => button.dataset.next === "completion" ? showCompletion() : showScreen(button.dataset.next)));
+    document.querySelectorAll(".classification, .justification").forEach(input => input.addEventListener("input", updateChecklist));
+    document.getElementById("replay-button").addEventListener("click", replayMission);
+    document.getElementById("return-button").addEventListener("click", () => showScreen("briefing"));
+    updateProgress();
+  </script>
+ 
+</body></html>

@@ -144,6 +144,10 @@
     .report-table td { padding: 12px 8px; vertical-align: top; color: var(--muted); font-size: .9rem; }
     .completion-score { font-family: "Space Mono", monospace; color: var(--cyan); font-size: clamp(3rem, 8vw, 6rem); line-height: 1; }
     .hidden { display: none !important; }
+    .submission-status { min-height:1.5rem; margin-top:.75rem; font-weight:700; }
+    .submission-status.info { color:#a5f3fc; }
+    .submission-status.success { color:#6ee7b7; }
+    .submission-status.error { color:#fca5a5; }
     @keyframes reveal { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     @media (max-width: 1100px) {
       .dashboard-grid { grid-template-columns: 220px minmax(0, 1fr); }
@@ -202,7 +206,17 @@
        <p data-template-id="briefing-kicker" class="canva-text mission-number" style="color: rgb(34, 211, 238); font-weight: 700; font-style: normal; font-size: 16px;">MISSION 3</p>
        <h2 data-template-id="briefing-title" class="canva-text mt-4 font-bold text-4xl md:text-6xl leading-none" style="color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 24px;">IoT System Investigator</h2>
        <p data-template-id="briefing-story" class="canva-text mt-7 max-w-2xl text-lg md:text-xl text-slate-200 leading-relaxed" style="color: rgb(248, 250, 252); font-weight: 400; font-style: normal; font-size: 16px;">Welcome back, Senior IoT Systems Engineer. SmartCity systems are operating again.</p>
-       <p data-template-id="briefing-detail" class="canva-text mt-4 max-w-2xl text-slate-300 leading-relaxed" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">Before approving new city-wide deployments, every IoT installation must pass a technical investigation. Inspect each system, identify every component, and explain why it belongs in its category.</p><button data-template-id="start-button" class="canva-button primary-action mt-9 w-fit" type="button" id="start-button" style="background: rgb(34, 211, 238); color: rgb(6, 32, 51); font-weight: 700; font-style: normal; font-size: 16px;">Start Investigation</button>
+       <p data-template-id="briefing-detail" class="canva-text mt-4 max-w-2xl text-slate-300 leading-relaxed" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">Before approving new city-wide deployments, every IoT installation must pass a technical investigation. Inspect each system, identify every component, and explain why it belongs in its category.</p>
+       <div id="student-panel" class="mt-7 rounded-2xl border border-cyan-300/25 bg-cyan-400/5 p-5 max-w-2xl">
+        <p class="panel-heading mb-3">Active Investigator</p>
+        <div class="grid gap-3 sm:grid-cols-3">
+         <div><p class="text-xs text-slate-400">Student Name</p><p id="active-student-name" class="font-bold text-slate-100">—</p></div>
+         <div><p class="text-xs text-slate-400">Student ID</p><p id="active-student-id" class="font-bold text-slate-100">—</p></div>
+         <div><p class="text-xs text-slate-400">Class</p><p id="active-student-class" class="font-bold text-slate-100">—</p></div>
+        </div>
+        <p id="student-warning" class="hidden mt-4 font-semibold text-red-300">Student details were not found. Return to the main portal and save your profile first.</p>
+       </div>
+<button data-template-id="start-button" class="canva-button primary-action mt-9 w-fit" type="button" id="start-button" style="background: rgb(34, 211, 238); color: rgb(6, 32, 51); font-weight: 700; font-style: normal; font-size: 16px;">Start Investigation</button>
       </div>
      </section>
      <section id="screen-howto" class="screen" aria-labelledby="howto-title">
@@ -416,6 +430,10 @@
         <p data-template-id="reflection-prompt" class="canva-text mt-2 text-slate-300 leading-relaxed" style="color: rgb(203, 213, 225); font-weight: 400; font-style: normal; font-size: 16px;">A university plans to install a Smart Energy Management System. Identify the IoT components required and explain why each component is necessary.</p><label data-template-id="reflection-label" class="canva-text block mt-4 mb-2 font-semibold" for="reflection-response" style="color: rgb(248, 250, 252); font-weight: 600; font-style: normal; font-size: 16px;">Your engineering response</label><textarea id="reflection-response" placeholder="Write your engineering reflection here."></textarea>
         <p data-template-id="reflection-note" class="canva-text mt-2 text-sm text-amber-200" style="color: rgb(253, 230, 138); font-weight: 400; font-style: normal; font-size: 16px;">This reflection is not automatically graded.</p>
        </section>
+       <div class="mt-5 flex flex-wrap gap-3">
+        <button id="submit-reflection-button" class="canva-button primary-action" type="button">Submit Reflection &amp; Complete Mission</button>
+       </div>
+       <p id="submission-status" class="submission-status" role="status" aria-live="polite"></p>
        <p data-template-id="completion-message" class="canva-text mt-7 text-emerald-200 font-semibold" style="color: rgb(167, 243, 208); font-weight: 600; font-style: normal; font-size: 16px;">Mission completed. Return to the main portal to continue your learning journey.</p>
        <div class="flex flex-wrap gap-3 mt-5">
         <button data-template-id="replay-button" class="canva-button primary-action" type="button" id="replay-button" style="background: rgb(34, 211, 238); color: rgb(6, 32, 51); font-weight: 700; font-style: normal; font-size: 16px;">Replay Mission</button><button data-template-id="return-button" class="canva-button secondary-action" type="button" id="return-button" style="background: transparent; color: rgb(248, 250, 252); font-weight: 700; font-style: normal; font-size: 16px;">Return to Main Portal</button>
@@ -468,6 +486,50 @@
   </div>
   <script src="/_sdk/b23f1f6ec78e9bd4.editing_sdk.js" integrity="sha512-WFdQutvUZzxrmcHkL8cbfuFDTeF8Cn8Bt3yqX/a/OdiqPz/t9UcjsIsZK7D+tMTmC2JTwhwRJNyfcHmIWhG8Wg=="></script>
   <script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwUHRA6dH9Y4zCPPLdU_3VrQS06ix7qyAhMtdtdfa1Ow8ymwvrEPpOi6qZsRdCTKmK4/exec";
+    const PORTAL_URL = "https://mohamadfauziml.github.io/Operation-SmartCity/";
+    const GAME_ID = "OSC101";
+    const MISSION_ID = "M3";
+    const STUDENT_KEY = "ogfStudent";
+    const STATE_KEY = `${GAME_ID}_${MISSION_ID}_state`;
+    const REFLECTION_KEY = `${GAME_ID}_${MISSION_ID}_reflectionDraft`;
+    const COMPLETED_KEY = `${GAME_ID}_${MISSION_ID}_completed`;
+
+    function getStudentProfile() {
+      try {
+        const profile = JSON.parse(localStorage.getItem(STUDENT_KEY) || localStorage.getItem(`${GAME_ID}_student`) || "null");
+        if (profile && profile.studentName && profile.studentId && profile.studentClass) return profile;
+      } catch (error) {
+        console.warn("Unable to read student profile.", error);
+      }
+      const studentName = localStorage.getItem("ogfStudentName");
+      const studentId = localStorage.getItem("ogfStudentId");
+      const studentClass = localStorage.getItem("ogfStudentClass");
+      return studentName && studentId && studentClass ? { studentName, studentId, studentClass } : null;
+    }
+
+    function displayStudentProfile() {
+      const profile = getStudentProfile();
+      if (!profile) {
+        document.getElementById("student-warning").classList.remove("hidden");
+        document.getElementById("start-button").textContent = "Return to Main Portal";
+        return;
+      }
+      document.getElementById("active-student-name").textContent = profile.studentName;
+      document.getElementById("active-student-id").textContent = profile.studentId;
+      document.getElementById("active-student-class").textContent = profile.studentClass;
+    }
+
+    function saveM3State(extra = {}) {
+      localStorage.setItem(STATE_KEY, JSON.stringify({
+        completed: state.completed,
+        scoreByCase: state.scoreByCase,
+        current: state.current,
+        updatedAt: new Date().toISOString(),
+        ...extra
+      }));
+    }
+
     const cases = {
       home: {
         label: "Case 1 · Smart Home",
@@ -592,6 +654,7 @@
       ["home", "agriculture", "healthcare", "factory", "parking"].forEach(key => {
         document.getElementById(`nav-${key}`).classList.toggle("done", !!state.completed[key]);
       });
+      saveM3State({ totalScore: total });
     }
 
     function renderReport(caseName, score) {
@@ -667,6 +730,88 @@
       showScreen("completion");
     }
 
+    async function submitReflection() {
+      const profile = getStudentProfile();
+      const reflectionInput = document.getElementById("reflection-response");
+      const reflection = reflectionInput.value.trim();
+      const status = document.getElementById("submission-status");
+      const button = document.getElementById("submit-reflection-button");
+      const finalScore = Object.values(state.scoreByCase).reduce((sum, score) => sum + score, 0);
+      const completedCases = Object.keys(state.completed).filter(key => key !== "guided").length;
+
+      if (!profile) {
+        status.className = "submission-status error";
+        status.textContent = "Student details are missing. Return to the main portal and save your profile first.";
+        return;
+      }
+      if (completedCases < 5) {
+        status.className = "submission-status error";
+        status.textContent = "Complete all five investigation cases before submitting.";
+        return;
+      }
+      if (!reflection) {
+        status.className = "submission-status error";
+        status.textContent = "Please enter your engineering reflection before submitting.";
+        reflectionInput.focus();
+        return;
+      }
+
+      localStorage.setItem(REFLECTION_KEY, reflection);
+      saveM3State({ stage: "ready-to-submit", reflection });
+
+      const payload = {
+        action: "submitReflection",
+        gameId: GAME_ID,
+        missionId: MISSION_ID,
+        studentId: profile.studentId,
+        studentName: profile.studentName,
+        studentClass: profile.studentClass,
+        score: finalScore,
+        maxScore: 50,
+        percentage: Math.round((finalScore / 50) * 100),
+        reflection,
+        status: "Completed",
+        clientTimestamp: new Date().toISOString()
+      };
+
+      button.disabled = true;
+      button.textContent = "Submitting...";
+      status.className = "submission-status info";
+      status.textContent = "Submitting your mission result and reflection...";
+
+      try {
+        const response = await fetch(WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!result.success) throw new Error(result.error || "Submission failed.");
+
+        localStorage.setItem(COMPLETED_KEY, "true");
+        localStorage.setItem(`${GAME_ID}_missionChecklist`, JSON.stringify([
+          localStorage.getItem(`${GAME_ID}_M1_completed`) === "true",
+          localStorage.getItem(`${GAME_ID}_M2_completed`) === "true",
+          true,
+          localStorage.getItem(`${GAME_ID}_M4_completed`) === "true"
+        ]));
+        localStorage.removeItem(REFLECTION_KEY);
+        saveM3State({ stage: "submitted", submitted: true });
+
+        status.className = "submission-status success";
+        status.textContent = result.attemptNo
+          ? `Reflection submitted successfully · Attempt ${result.attemptNo}`
+          : "Reflection submitted successfully.";
+        button.textContent = "Reflection Submitted";
+      } catch (error) {
+        console.error(error);
+        status.className = "submission-status error";
+        status.textContent = "Submission failed. Your score and reflection remain saved on this device. Check your connection and try again.";
+        button.disabled = false;
+        button.textContent = "Submit Reflection & Complete Mission";
+      }
+    }
+
     function replayMission() {
       state.completed = {};
       state.scoreByCase = {};
@@ -677,12 +822,21 @@
       document.querySelectorAll(".next-case").forEach(el => el.classList.add("hidden"));
       ["guided", "home", "agriculture", "healthcare", "factory", "parking"].forEach((key, index) => document.getElementById(`nav-${key}`).disabled = index !== 0);
       document.getElementById("reflection-response").value = "";
+      document.getElementById("submission-status").textContent = "";
+      localStorage.removeItem(REFLECTION_KEY);
+      localStorage.removeItem(STATE_KEY);
       updateProgress();
       showScreen("briefing");
     }
 
     document.querySelectorAll(".case-button").forEach(button => button.addEventListener("click", () => showScreen(button.dataset.caseTarget)));
-    document.getElementById("start-button").addEventListener("click", () => showScreen("howto"));
+    document.getElementById("start-button").addEventListener("click", () => {
+      if (!getStudentProfile()) {
+        window.location.href = PORTAL_URL;
+        return;
+      }
+      showScreen("howto");
+    });
     document.getElementById("begin-guided-button").addEventListener("click", () => {
       document.getElementById("nav-guided").disabled = false;
       showScreen("guided");
@@ -691,7 +845,16 @@
     document.querySelectorAll(".next-case").forEach(button => button.addEventListener("click", () => button.dataset.next === "completion" ? showCompletion() : showScreen(button.dataset.next)));
     document.querySelectorAll(".classification, .justification").forEach(input => input.addEventListener("input", updateChecklist));
     document.getElementById("replay-button").addEventListener("click", replayMission);
-    document.getElementById("return-button").addEventListener("click", () => showScreen("briefing"));
+    document.getElementById("return-button").addEventListener("click", () => { window.location.href = PORTAL_URL; });
+    const reflectionResponse = document.getElementById("reflection-response");
+    reflectionResponse.value = localStorage.getItem(REFLECTION_KEY) || "";
+    reflectionResponse.addEventListener("input", () => {
+      localStorage.setItem(REFLECTION_KEY, reflectionResponse.value);
+      saveM3State({ stage: "reflection", reflection: reflectionResponse.value });
+    });
+    document.getElementById("submit-reflection-button").addEventListener("click", submitReflection);
+    displayStudentProfile();
+    lucide.createIcons();
     updateProgress();
   </script>
  
